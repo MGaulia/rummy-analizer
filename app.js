@@ -98,26 +98,43 @@ window.acceptNativePhoto=async(payload,isCurrent=()=>true)=>{
     installPhoto(payload,image);
   }catch(error){if(isCurrent())status(error.message,true);}
 };
-function drawPhoto(zone){
+function drawPhoto(zone, reviewOpen=false){
   const session=sessions[zone],image=images[zone],parent=$(zone+'-photo');parent.replaceChildren();
   const preview=image.cloneNode();preview.className='photo-preview';preview.alt=zone+' photo';
   if(session.readError){parent.append(preview,node('p','Could not read this photo. Try another photo.','reading-error'));return;}
+  const addAt=rect=>{
+    session.add(rect);
+    invalidate();
+    drawPhoto(zone,true);
+    readingStatus();
+    parent.querySelector('.tile-editor:last-child select').focus();
+  };
   preview.onclick=event=>{
     const bounds=preview.getBoundingClientRect(),x=(event.clientX-bounds.left)/bounds.width,y=(event.clientY-bounds.top)/bounds.height;
-    session.add({x:Math.max(0,Math.min(.9,x-.05)),y:Math.max(0,Math.min(.86,y-.07)),width:.1,height:.14});
-    invalidate();drawPhoto(zone);readingStatus();
+    addAt({x:Math.max(0,Math.min(.9,x-.05)),y:Math.max(0,Math.min(.86,y-.07)),width:.1,height:.14});
   };
   const active=session.observations.filter(o=>!o.excluded);
-  const summary=node('div',undefined,'photo-summary');summary.append(node('span',`${active.length} tiles`));
-  const add=node('button','+ Add tile','add-tile secondary');add.onclick=()=>{
-    session.add({x:.45,y:.43,width:.1,height:.14});invalidate();drawPhoto(zone);readingStatus();
-  };summary.append(add);parent.append(preview,summary);
-  const list=node('div',undefined,'tile-list');parent.append(list);
+  const summary=node('div',undefined,'photo-summary');
+  const add=node('button','+ Add tile','add-tile secondary');
+  add.onclick=()=>addAt({x:.45,y:.43,width:.1,height:.14});
+  parent.append(preview,summary);
+  if(!active.length){
+    summary.append(node('span','0 tiles'),add);
+    return;
+  }
+  const review=node('details',undefined,'tile-review');
+  review.open=reviewOpen;
+  const list=node('div',undefined,'tile-list');
+  review.append(node('summary',`Review ${active.length} ${active.length===1?'tile':'tiles'}`),list);
+  summary.append(review,add);
   for(const [index,observation] of session.observations.entries()){
     if(observation.excluded)continue;
     const row=node('div',undefined,'tile-editor');
     const remove=node('button','×','remove-tile');remove.setAttribute('aria-label','Remove tile');
-    remove.onclick=()=>{session.exclude(observation.id,true);invalidate();drawPhoto(zone);readingStatus();};
+    remove.onclick=()=>{
+      session.exclude(observation.id,true);invalidate();drawPhoto(zone,review.open);readingStatus();
+      parent.querySelector('summary, .add-tile').focus();
+    };
     const crop=node('canvas');crop.width=120;crop.height=150;
     const rect=observation.raw.rect||{x:0,y:0,width:1,height:1};
     crop.getContext('2d').drawImage(image,rect.x*image.naturalWidth,rect.y*image.naturalHeight,rect.width*image.naturalWidth,rect.height*image.naturalHeight,0,0,120,150);
@@ -130,12 +147,21 @@ function drawPhoto(zone){
     const meld=node('input');meld.type='number';meld.min='1';meld.value=reading.meld??'';meld.setAttribute('aria-label','Table meld number');
     const order=node('input');order.type='number';order.min='1';order.value=reading.order??index+1;order.setAttribute('aria-label','Tile order within meld');
     for(const [label,control] of [['Color',color],['Number',number],...(zone==='table'?[['Meld',meld],['Order',order]]:[])]){const l=node('label',label);l.append(control);fields.append(l);}
-    const error=node('span','Could not read this tile.','tile-error');error.hidden=validTile(suggested);fields.append(error);
+    const error=node('span',undefined,'tile-error');fields.append(error);
+    const showIssue=(tile,meldNumber,orderNumber)=>{
+      let issue='';
+      if(!validTile(tile))issue='Choose a color and number, or joker.';
+      else if(zone==='table'&&(!Number.isInteger(meldNumber)||meldNumber<1))issue='Enter a meld number of 1 or more.';
+      else if(zone==='table'&&(!Number.isInteger(orderNumber)||orderNumber<1))issue='Enter an order of 1 or more.';
+      error.textContent=issue;error.hidden=!issue;
+      if(issue)review.open=true;
+    };
+    showIssue(suggested,reading.meld,reading.order);
     for(const control of [color,number,meld,order])control.oninput=()=>{
       number.disabled=color.value==='joker';
       const tile=color.value==='joker'?{joker:true}:{color:color.value,number:Number(number.value)};
       session.edit(observation.id,tile,Number(meld.value),Number(order.value));
-      error.textContent='Enter a color and number from 1 to 13.';error.hidden=validTile(tile);
+      showIssue(tile,Number(meld.value),Number(order.value));
       invalidate();readingStatus();
     };
     row.append(remove,crop,fields);list.append(row);
@@ -179,6 +205,8 @@ async function execute(operation){
 function openingControls(){
   $('opened').disabled=!$('opening').checked;
   if($('opened-option'))$('opened-option').hidden=!$('opening').checked;
+  const phase=!$('opening').checked?'No opening minimum':$('opened').checked?'Already opened':'Opening turn';
+  $('rules-summary').textContent=`${$('edition').value} players · ${phase}`;
 }
 $('solve').onclick=()=>execute('solve');$('validate').onclick=()=>execute('validate');
 $('cancel').onclick=()=>{if(currentJob){if(typeof rummyCancel==='function')rummyCancel(currentJob);else revision++;status('Stopping search…');}};
