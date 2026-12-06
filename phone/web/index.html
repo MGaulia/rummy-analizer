@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#075749">
+<meta name="theme-color" content="#faf9f5">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; connect-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Rummikub · Table assistant</title>
 <link rel="stylesheet" href="style.css">
@@ -19,40 +19,64 @@
 </head>
 <body>
 <main>
-<header class="page-header">
-  <div><p class="wordmark">Rummikub</p><h1>Table assistant<span class="title-dot">.</span></h1></div>
-  <div class="header-tiles" aria-hidden="true">
-    <svg class="tile-art-decoration" viewBox="1728 0 192 288" focusable="false"><image href="tile-art/tiles-atlas.png" width="2688" height="1152"/></svg>
-    <svg class="tile-art-decoration" viewBox="1728 288 192 288" focusable="false"><image href="tile-art/tiles-atlas.png" width="2688" height="1152"/></svg>
-    <svg class="tile-art-decoration" viewBox="1728 576 192 288" focusable="false"><image href="tile-art/tiles-atlas.png" width="2688" height="1152"/></svg>
-  </div>
+<header class="masthead">
+  <h1>Rummikub</h1>
+  <details id="game-settings">
+    <summary><span id="rules-summary">4 players · Opening turn</span><span class="settings-label">Game settings</span></summary>
+    <div class="settings-fields">
+      <label class="edition-field">Players
+        <select id="edition"><option value="4" selected>4 players · 106 tiles</option><option value="6">6 players · 160 tiles</option></select>
+      </label>
+      <label class="check"><input id="opening" type="checkbox" checked>30-point opening required</label>
+      <label class="check" id="opened-option"><input id="opened" type="checkbox">I have opened</label>
+    </div>
+  </details>
 </header>
-<section class="settings" aria-label="Game settings">
-  <label class="edition-field">Players<select id="edition"><option value="4" selected>4 players · 106 tiles</option><option value="6">6 players · 160 tiles</option></select></label>
-  <div class="rule-options">
-    <label class="check"><input id="opening" type="checkbox" checked>30-point opening required</label>
-    <label class="check" id="opened-option"><input id="opened" type="checkbox">I have opened</label>
-  </div>
-</section>
+
 <div class="photo-grid">
   <section class="photo-card" aria-labelledby="table-heading">
-    <div class="card-header"><h2 id="table-heading"><span class="heading-dot blue" aria-hidden="true"></span>Table</h2><div class="photo-actions"><button data-photo="table" class="secondary">Add photo</button><button data-camera="table" class="secondary">Take photo</button></div></div>
+    <h2 id="table-heading">Table</h2>
+    <button data-camera="table" class="secondary">Take photo</button>
+    <button type="button" data-photo="table" class="photo-picker table-picker">
+      <span class="tile-sample table-sample" aria-hidden="true">
+        <svg class="sample-tile" viewBox="384 288 192 288" focusable="false"><image href="tile-art/tiles-atlas.png" width="2688" height="1152"/></svg>
+        <svg class="sample-tile" viewBox="576 288 192 288" focusable="false"><image href="tile-art/tiles-atlas.png" width="2688" height="1152"/></svg>
+        <svg class="sample-tile" viewBox="768 288 192 288" focusable="false"><image href="tile-art/tiles-atlas.png" width="2688" height="1152"/></svg>
+      </span>
+      <span class="picker-label"><span class="on-empty"><span class="plus" aria-hidden="true">+</span> Add photo</span><span class="on-import">Change photo</span></span>
+    </button>
     <input type="file" accept="image/*" id="table-file" hidden>
-    <div id="table-photo" class="photo-zone"><div class="empty-photo"><div class="empty-art" aria-hidden="true"><svg class="tile-art-decoration" viewBox="0 288 192 288" focusable="false"><image href="tile-art/tiles-atlas.png" width="2688" height="1152"/></svg><svg class="tile-art-decoration" viewBox="192 288 192 288" focusable="false"><image href="tile-art/tiles-atlas.png" width="2688" height="1152"/></svg><svg class="tile-art-decoration" viewBox="384 288 192 288" focusable="false"><image href="tile-art/tiles-atlas.png" width="2688" height="1152"/></svg></div><p>No table photo yet</p></div></div>
+    <div id="table-photo" class="photo-zone"></div>
   </section>
   <section class="photo-card" aria-labelledby="rack-heading">
-    <div class="card-header"><h2 id="rack-heading"><span class="heading-dot orange" aria-hidden="true"></span>Your rack</h2><div class="photo-actions"><button data-photo="rack" class="secondary">Add photo</button><button data-camera="rack" class="secondary">Take photo</button></div></div>
+    <h2 id="rack-heading">Your rack</h2>
+    <button data-camera="rack" class="secondary">Take photo</button>
+    <button type="button" data-photo="rack" class="photo-picker rack-picker">
+      <span class="tile-sample rack-sample" aria-hidden="true">
+        <svg class="sample-tile" viewBox="1344 0 192 288" focusable="false"><image href="tile-art/tiles-atlas.png" width="2688" height="1152"/></svg>
+        <svg class="sample-tile" viewBox="1920 576 192 288" focusable="false"><image href="tile-art/tiles-atlas.png" width="2688" height="1152"/></svg>
+        <svg class="sample-tile" viewBox="960 864 192 288" focusable="false"><image href="tile-art/tiles-atlas.png" width="2688" height="1152"/></svg>
+      </span>
+      <span class="picker-label"><span class="on-empty"><span class="plus" aria-hidden="true">+</span> Add photo</span><span class="on-import">Change photo</span></span>
+    </button>
     <input type="file" accept="image/*" id="rack-file" hidden>
-    <div id="rack-photo" class="photo-zone"><div class="empty-photo"><div class="empty-art" aria-hidden="true"><svg class="tile-art-decoration" viewBox="1536 0 192 288" focusable="false"><image href="tile-art/tiles-atlas.png" width="2688" height="1152"/></svg><svg class="tile-art-decoration" viewBox="1536 576 192 288" focusable="false"><image href="tile-art/tiles-atlas.png" width="2688" height="1152"/></svg><svg class="tile-art-decoration" viewBox="1536 864 192 288" focusable="false"><image href="tile-art/tiles-atlas.png" width="2688" height="1152"/></svg></div><p>No rack photo yet</p></div></div>
+    <div id="rack-photo" class="photo-zone"></div>
   </section>
 </div>
-<section class="search-panel" aria-labelledby="move-heading">
-  <div class="search-controls"><h2 id="move-heading">Your next move</h2><div class="actions"><button id="validate" class="secondary">Check table</button><button id="solve">Find move <span class="move-arrow" aria-hidden="true"></span></button><button id="cancel" class="secondary" disabled>Cancel</button></div></div>
-  <p id="status" role="status" aria-live="polite">Loading…</p>
+
+<section class="search-panel" aria-label="Moves">
+  <div class="search-controls">
+    <div class="actions">
+      <button id="solve">Find move</button>
+      <button id="validate" class="secondary">Check table</button>
+      <button id="cancel" class="secondary" disabled>Cancel</button>
+    </div>
+    <p id="status" role="status" aria-live="polite">Loading…</p>
+  </div>
   <div id="result"></div>
 </section>
 <footer>
-  <p class="privacy-note"><span aria-hidden="true">●</span> Photos and solving stay on your device.</p>
+  <p class="privacy-note">Photos stay on this device.</p>
   <div class="footer-details">
     <details id="reading-help"><summary>Reading report</summary><p>Download your photos and their readings to review or share.</p><button id="save-report" class="secondary" disabled>Save report</button></details>
     <details><summary>Tile artwork</summary><p>Multicolor Rummikub tiles by <a href="https://www.printables.com/model/130082-multicolor-rummikub-tiles">KlaasYK on Printables</a>, licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Adapted by reorienting the original meshes, assigning ivory bodies and four ink colors, and rendering a local sprite atlas. The adapted artwork is also CC BY-SA 4.0.</p></details>

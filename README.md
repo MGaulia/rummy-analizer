@@ -20,12 +20,12 @@ real-photo recognition accuracy.*
    iPhone or a desktop browser. Allow the local reader and solver to load.
 2. Under **Table**, choose **Add photo** for the existing melds. Under **Your
    rack**, add a separate photo of your tiles.
-3. Review the readings. Readable tiles work immediately, without confirmation.
-   Edit any wrong color or number; for the table, check the **Meld** and **Order**
+3. Select the **Review** count under either photo to check the readings. Tiles the
+   reader could not identify open for editing automatically. Edit any wrong color or number; for the table, check the **Meld** and **Order**
    fields. Use **×** to remove a false detection and **+ Add tile** for a miss.
    Unreadable or invalid entries show an error and must be corrected before solving.
-4. Keep **4 players**, or choose the six-player edition. **30-point opening
-   required** is on by default. Select **I have opened** if you opened on an
+4. Open **Game settings** to change the edition or opening rules.
+   **4 players** and **30-point opening required** are the defaults. Select **I have opened** if you opened on an
    earlier turn, or turn the opening rule off to skip that phase.
 5. Choose **Find move**. Amber outlines mark tiles played from your rack; joker
    captions show their assigned roles. **Remaining rack** shows what stays in

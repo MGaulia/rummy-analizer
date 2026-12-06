@@ -83,11 +83,14 @@ with sync_playwright() as p:
         return answer;
       };
     }''')
+    game_settings = page.locator('#game-settings summary')
+    game_settings.click()
     page.locator('#edition').select_option(str(settings['edition']))
     # Set opened while the checkbox is enabled, then restore the separate rule.
     page.locator('#opening').check()
     page.locator('#opened').set_checked(turn['opened'])
     page.locator('#opening').set_checked(settings['opening_required'])
+    game_settings.click()
     for zone in ('table', 'rack'):
         sample = samples[zone]
         page.locator('#'+zone+'-file').set_input_files({

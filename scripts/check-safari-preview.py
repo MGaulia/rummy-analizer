@@ -63,9 +63,14 @@ with sync_playwright() as p:
     page.wait_for_function("() => /table.*valid/i.test(document.querySelector('#status').textContent)")
     page.locator('#rack-file').set_input_files(image_file('rack.png', '#dce8ec'))
     page.locator('#rack-photo .photo-preview').wait_for()
-    for color in ['red', 'blue', 'black']:
-        page.locator('#rack-photo .photo-preview').click(position={'x': 40, 'y': 40})
+    for index,color in enumerate(['red', 'blue', 'black']):
+        if index == 0:
+            page.locator('#rack-photo .add-tile').click()
+        else:
+            page.locator('#rack-photo .tile-review summary').click()
+            page.locator('#rack-photo .photo-preview').click(position={'x': 40, 'y': 40})
         editor = page.locator('#rack-photo .tile-editor').last
+        assert editor.get_by_label('Tile color', exact=True).evaluate('el=>el===document.activeElement'), 'A new tile must open the review and focus its color'
         editor.get_by_label('Tile color', exact=True).select_option(color)
         editor.get_by_label('Tile number', exact=True).fill('10')
     assert page.get_by_role('button', name='Confirm tile', exact=True).count() == 0

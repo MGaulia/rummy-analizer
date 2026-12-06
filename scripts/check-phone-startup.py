@@ -63,6 +63,7 @@ with sync_playwright() as p:
         assert page.locator('#solve').is_disabled(), 'Solve must lock before awaiting engine readiness'
         assert page.locator('#validate').is_disabled(), 'Table validation must share the job lock'
         if case == 'edit-during-startup':
+            page.locator('#rack-photo .tile-review summary').click()
             page.locator('#rack-photo input[type=number]').first.fill('9')
         else:
             page.evaluate("()=>{window.startupTask2=execute('solve');}")

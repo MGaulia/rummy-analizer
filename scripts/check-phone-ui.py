@@ -28,14 +28,28 @@ with sync_playwright() as p:
     assert page.locator('#edition').input_value()=='4'
     assert page.locator('#budget,#drawn').count()==0
     assert 'Redistributions in binary form' in page.locator('#licenses').text_content()
-    page.locator('#opened').check();page.locator('#opening').uncheck()
+    game_settings=page.locator('#game-settings summary')
+    assert page.locator('#rules-summary').inner_text()=='4 players · Opening turn'
+    assert page.locator('#opening').is_hidden()
+    game_settings.click()
+    page.locator('#edition').select_option('6')
+    assert page.locator('#rules-summary').inner_text()=='6 players · Opening turn'
+    page.locator('#edition').select_option('4')
+    page.locator('#opened').check()
+    assert page.locator('#rules-summary').inner_text()=='4 players · Already opened'
+    page.locator('#opening').uncheck()
     assert page.locator('#opened').is_disabled() and page.locator('#opened').is_checked()
+    assert page.locator('#rules-summary').inner_text()=='4 players · No opening minimum'
     page.locator('#opening').check();assert page.locator('#opened').is_enabled() and page.locator('#opened').is_checked()
     page.locator('#opened').uncheck()
+    game_settings.click()
     page.evaluate('payload=>acceptNativePhoto(payload)',{'zone':'table','source':'table-fixture','image':photo,'observations':[]})
     observations=[{'text':str(tile),'rect':{'x':i/3,'y':0,'width':1/3,'height':1},'candidates':[{'tile':tile,'confidence':.9}]} for i,tile in enumerate([
         {'color':'red','number':10},{'color':'blue','number':10},{'joker':True}])]
     page.evaluate('payload=>acceptNativePhoto(payload)',{'zone':'rack','source':'rack-fixture','image':photo,'observations':observations})
+    rack_review=page.locator('#rack-photo .tile-review summary')
+    assert rack_review.inner_text()=='Review 3 tiles'
+    assert page.locator('#rack-photo .tile-editor').first.is_hidden()
     assert page.get_by_role('button',name='Confirm tile',exact=True).count()==0
     page.get_by_role('button',name='Find move',exact=True).click()
     page.wait_for_function("document.querySelector('#status').textContent.includes('maximum rack tiles played')")
@@ -46,6 +60,7 @@ with sync_playwright() as p:
     assert page.locator('#result .table-board').count()==1
     page.screenshot(path='/tmp/rummy-phone-ui.png',full_page=True)
     # Blank current drafts block a move, even when OCR had a valid old proposal.
+    rack_review.click()
     page.locator('#rack-photo input[type=number]').first.fill('')
     assert page.locator('#result .table-board').count()==0
     page.get_by_role('button',name='Find move',exact=True).click()
@@ -57,12 +72,14 @@ with sync_playwright() as p:
     # Removed detections disappear, while raw report remains unmodified.
     page.locator('#rack-photo').get_by_role('button',name='Remove tile',exact=True).first.click()
     assert page.locator('#rack-photo .tile-editor').count()==2
+    assert rack_review.inner_text()=='Review 2 tiles' and page.locator('#rack-photo .tile-editor').first.is_visible()
     raw=page.evaluate('rummyObservationReport()')
     assert len(raw['rack']['observations'])==3 and raw['rack']['observations'][0]['candidates'][0]['tile']['number']==10
     ambiguous={'rect':{'x':0,'y':0,'width':1,'height':1},'candidates':[
         {'tile':{'color':'red','number':10},'confidence':.9},
         {'tile':{'color':'red','number':11},'confidence':.8}]}
     page.evaluate('payload=>acceptNativePhoto(payload)',{'zone':'rack','source':'ambiguous-rack','image':photo,'observations':[ambiguous]})
+    assert rack_review.inner_text()=='Review 1 tile' and page.locator('#rack-photo .tile-review').evaluate('el=>el.open')
     assert page.locator('#rack-photo input[type=number]').input_value()==''
     assert page.locator('#rack-photo .tile-error').is_visible()
     page.get_by_role('button',name='Find move',exact=True).click()
