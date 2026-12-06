@@ -111,14 +111,20 @@ with sync_playwright() as p:
         outcomes.append(outcome)
 
     solve('opening-required-unopened', False)
+    game_settings = page.locator('#game-settings summary')
+    game_settings.click()
     page.locator('#opened').check()
+    game_settings.click()
     solve('already-opened', True)
+    game_settings.click()
     page.locator('#opening').uncheck()
     assert page.locator('#opened').is_disabled() and page.locator('#opened').is_checked()
+    game_settings.click()
     solve('opening-disabled', True)
     page.wait_for_function('()=>[...document.querySelectorAll("#result image")].length>0')
     if args.screenshot:
         page.locator('#result').screenshot(path=str(args.screenshot))
+    game_settings.click()
     page.locator('#opening').check()
     assert page.locator('#opened').is_enabled() and page.locator('#opened').is_checked(), 'Player history must survive a rule toggle'
     assert not errors, errors

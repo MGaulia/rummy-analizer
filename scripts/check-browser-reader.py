@@ -198,8 +198,9 @@ with sync_playwright() as p:
         rack_file = payload(fixture([(10, 'red'), (10, 'blue'), (10, 'black')]))
         for imported in range(2):
             page.locator('#rack-file').set_input_files(rack_file)
-            page.locator('#rack-photo .tile-editor').nth(2).wait_for()
+            page.get_by_text('Review 3 tiles', exact=True).wait_for()
             assert page.locator('#rack-photo .tile-editor').count() == 3, 'Reimporting the same photo appended duplicate readings'
+            assert page.locator('#rack-photo .tile-editor').first.is_hidden(), 'A readable reimport should start with its review closed'
             assert page.evaluate('photoDecodeCount') == 3 + imported, 'Reimport must reuse its decoded image'
         # The native adapter still decodes incoming image bytes itself. Reuse
         # the actual imported payload here; no recognition values are invented.
@@ -235,7 +236,7 @@ with sync_playwright() as p:
             page.locator('#rack-file').set_input_files(payload(fixture([(11, 'red')])))
             page.wait_for_function('()=>delayedPhotoReady')
             page.locator('#rack-file').set_input_files(rack_file)
-            page.locator('#rack-photo .tile-editor').nth(2).wait_for()
+            page.get_by_text('Review 3 tiles', exact=True).wait_for()
             current_reading = page.evaluate('JSON.stringify(rummyObservationReport().rack)')
             page.evaluate('async()=>{releasePhoto();await Promise.all(photoHandlers);}')
             assert page.evaluate('JSON.stringify(rummyObservationReport().rack)') == current_reading, 'A superseded read replaced the current photo'
