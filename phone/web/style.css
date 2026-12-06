@@ -289,6 +289,18 @@ footer button { font-size: 13px; }
   footer { display: block; margin-top: 22px; }
   .footer-details { gap: 0 14px; }
 }
+@media (max-width: 420px) {
+  .masthead { padding-bottom: 5px; }
+  h1 { position: static; }
+  #game-settings > summary {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 8px;
+    width: 100%;
+    min-height: 44px;
+  }
+}
 @media (max-width: 360px) {
   main { padding-left: 14px; padding-right: 14px; }
   h1 { font-size: 38px; }

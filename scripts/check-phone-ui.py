@@ -40,6 +40,15 @@ with sync_playwright() as p:
     page.locator('#opening').uncheck()
     assert page.locator('#opened').is_disabled() and page.locator('#opened').is_checked()
     assert page.locator('#rules-summary').inner_text()=='4 players · No opening minimum'
+    page.set_viewport_size({'width':320,'height':700})
+    title, rules = page.locator('h1, #rules-summary').evaluate_all('''elements=>elements.map(element=>{
+      const text = new Range();
+      text.selectNodeContents(element);
+      return text.getBoundingClientRect().toJSON();
+    })''')
+    assert title['right'] <= rules['left'] or title['bottom'] <= rules['top'], (
+        'Title and opening rule must have separate space at 320px', title, rules)
+    page.set_viewport_size({'width':390,'height':844})
     page.locator('#opening').check();assert page.locator('#opened').is_enabled() and page.locator('#opened').is_checked()
     page.locator('#opened').uncheck()
     game_settings.click()

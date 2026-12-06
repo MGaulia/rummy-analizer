@@ -1,18 +1,16 @@
 # README screenshots
 
-- `ui-overview.png`: the browser's opening settings and separate table/rack inputs.
-- `ui-move.png`: a verified four-tile move, joker role and one remaining rack tile.
+The overview shows the table and rack after both demo photos have been read.
+The result shows four played tiles outlined in amber, a joker representing
+black 11, and the black 13 left on the rack.
 
-Captured in Chromium 154.0.8037.57 from application source
-`02c7801adda6c9eae8c62fbe6a520f7a23a3ed02`, using the normal static preview build.
-Input images were generated from the bundled tile atlas on a drawn background;
-no personal photos or reading reports are included. The actual local reader
-proposed all eight demo tiles correctly. Values were reviewed through the normal
-UI, and the actual Go/Wasm solver returned an optimal four-tile move. A separate
-`check-move` request validated it; all eight physical occurrences were rendered.
-These screenshots illustrate usage, not representative photo accuracy or a
-physical-phone acceptance test. The overview is cropped above the editor rows;
-the result is captured at a 900px viewport using the app's normal responsive UI.
+Both images were captured in desktop Chromium 158.0.8127.92 from the static
+preview built at `5dbdcb4ea592c1da5dc63bf23fbdc653e75d37f1`. The input
+photos were generated from the bundled tile atlas. The local reader identified
+all eight tiles. With the player already opened, the Go/Wasm solver found an
+optimal four-tile move. An independent `check-move` request validated the
+played IDs and final position. These screenshots illustrate the workflow with
+generated images.
 
 The depicted tile artwork is adapted from **Multicolor Rummikub tiles** by
 [KlaasYK](https://www.printables.com/model/130082-multicolor-rummikub-tiles).
